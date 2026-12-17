@@ -13,7 +13,6 @@ function gtag() {
 
 window.gtag = gtag;
 
-// Инициализация GA4
 const gaScript = document.createElement("script");
 
 gaScript.async = true;
@@ -25,7 +24,8 @@ document.head.appendChild(gaScript);
 gtag("js", new Date());
 
 gtag("config", GA_ID, {
-  send_page_view: true
+  send_page_view: true,
+  debug_mode: true
 });
 
 // Универсальная функция отправки событий
@@ -49,32 +49,25 @@ document.addEventListener("click", function (e) {
       button_name: d.buttonName,
       page_section: d.pageSection
     },
-
     house_view: {
       house_type: d.houseType
     },
-
     activity_select: {
       activity: d.activity
     },
-
     contact_click: {
       contact_type: d.contactType
     },
-
     messenger_click: {
       messenger: d.messenger
     },
-
     social_click: {
       network: d.network,
       page_section: d.pageSection
     },
-
     promo_copy: {
       promo_code: d.promoCode
     },
-
     file_download: {
       file_name: (el.getAttribute("href") || "").split("/").pop(),
       file_extension: "pdf"
