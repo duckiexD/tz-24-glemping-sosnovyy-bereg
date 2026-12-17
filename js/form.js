@@ -1,11 +1,14 @@
 
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxT1A7MLCwc3erPmNJyzv3Q-KmVDhoITMohpegbFZW7zbU5jTs7fnFP7eRA8fKcQrrwYQ/exec";
+const API_URL = "/api/booking";
 
 document.addEventListener("DOMContentLoaded", () => {
   const form = document.querySelector("#booking-form");
   const message = document.querySelector("#formMessage");
 
   if (!form || !message) return;
+
+  // Убираем старый обработчик из site.js
+  form.onsubmit = null;
 
   const submitButton = form.querySelector('button[type="submit"]');
   const houseSelect = form.querySelector('[name="house_type"]');
@@ -18,6 +21,15 @@ document.addEventListener("DOMContentLoaded", () => {
     message.dataset.type = type;
   }
 
+  function trackError(fieldName, errorType) {
+    if (window.trackEvent) {
+      window.trackEvent("form_error", {
+        field_name: fieldName,
+        error_type: errorType
+      });
+    }
+  }
+
   function getUtm(name, fallback) {
     return new URLSearchParams(location.search).get(name) || fallback;
   }
@@ -26,11 +38,47 @@ document.addEventListener("DOMContentLoaded", () => {
     return "REQ-" + crypto.randomUUID();
   }
 
+  // Расчёт стоимости проживания по тарифам календаря.
+  function calculateAccommodationValue(houseType, checkIn, nights) {
+    const start = new Date(checkIn + "T00:00:00");
+    let total = 0;
+
+    for (let i = 0; i < nights; i++) {
+      const date = new Date(start);
+      date.setDate(start.getDate() + i);
+
+      const day = date.getDay();
+      const weekend = day === 5 || day === 6;
+
+      const newyear =
+        (date.getMonth() === 11 && date.getDate() >= 30) ||
+        (date.getMonth() === 0 && date.getDate() <= 2);
+
+      let price =
+        houseType === "dome"
+          ? (weekend ? 9900 : 7900)
+          : (weekend ? 14900 : 11900);
+
+      if (newyear) {
+        price *= 1.5;
+      } else if (
+        (date.getMonth() >= 10 || date.getMonth() <= 1) &&
+        !weekend
+      ) {
+        price *= 0.8;
+      }
+
+      total += price;
+    }
+
+    return total;
+  }
+
   // Ограничение количества гостей.
   function updateGuestOptions() {
     const maxGuests = houseSelect.value === "dome" ? 2 : 4;
 
-    Array.from(guestsSelect.options).forEach(option => {
+    Array.from(guestsSelect.options).forEach((option) => {
       option.disabled = Number(option.value) > maxGuests;
     });
 
@@ -76,14 +124,13 @@ document.addEventListener("DOMContentLoaded", () => {
     const data = new FormData(form);
 
     const name = String(data.get("name") || "").trim();
-    const phone = String(data.get("phone") || "").replace(/[\s()-]/g, "");
+    const phone = String(data.get("phone") || "")
+      .replace(/[\s()-]/g, "");
     const email = String(data.get("email") || "").trim();
     const houseType = String(data.get("house_type") || "");
     const checkIn = String(data.get("check_in") || "");
     const checkOut = String(data.get("check_out") || "");
     const guests = Number(data.get("guests"));
-
-    // Получаем комментарий из формы.
     const comment = String(data.get("comment") || "").trim();
 
     const start = new Date(checkIn + "T00:00:00");
@@ -92,19 +139,26 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (!/^\+7\d{10}$/.test(phone)) {
       showMessage("Введите телефон в формате +7XXXXXXXXXX.", "error");
+      trackError("phone", "validation");
       return;
     }
 
     if (!["dome", "aframe"].includes(houseType)) {
       showMessage("Выберите тип домика.", "error");
+      trackError("house_type", "validation");
       return;
     }
 
-    if (!Number.isInteger(nights) || nights < 1 || nights > 14) {
+    if (
+      !Number.isInteger(nights) ||
+      nights < 1 ||
+      nights > 14
+    ) {
       showMessage(
         "Дата выезда должна быть позже даты заезда. Максимум — 14 ночей.",
         "error"
       );
+      trackError("check_out", "validation");
       return;
     }
 
@@ -114,28 +168,29 @@ document.addEventListener("DOMContentLoaded", () => {
       guests > (houseType === "dome" ? 2 : 4)
     ) {
       showMessage("Недопустимое количество гостей.", "error");
+      trackError("guests", "validation");
       return;
     }
 
     if (comment.length > 1000) {
-      showMessage("Комментарий не должен превышать 1000 символов.", "error");
+      showMessage(
+        "Комментарий не должен превышать 1000 символов.",
+        "error"
+      );
+      trackError("comment", "validation");
       return;
     }
 
-    // Данные, которые отправляются в Google Sheets.
     const payload = {
       request_id: createRequestId(),
-      name: name,
-      phone: phone,
-      email: email,
+      name,
+      phone,
+      email,
       house_type: houseType,
       check_in: checkIn,
-      nights: nights,
-      guests: guests,
-
-      // Теперь комментарий тоже отправляется.
-      comment: comment,
-
+      nights,
+      guests,
+      comment,
       utm_source: getUtm("utm_source", "direct"),
       utm_medium: getUtm("utm_medium", "none"),
       utm_campaign: getUtm("utm_campaign", "not_set"),
@@ -148,15 +203,27 @@ document.addEventListener("DOMContentLoaded", () => {
     showMessage("Отправляем заявку. Не закрывайте страницу.");
 
     try {
-      await fetch(SCRIPT_URL, {
+      const response = await fetch(API_URL, {
         method: "POST",
-        mode: "no-cors",
         headers: {
-          "Content-Type": "text/plain;charset=utf-8"
+          "Content-Type": "application/json"
         },
         body: JSON.stringify(payload)
       });
 
+      const result = await response.json();
+
+      if (
+        !response.ok ||
+        result.ok !== true ||
+        result.request_id !== payload.request_id
+      ) {
+        throw new Error(
+          result.error || "Сервер не подтвердил получение заявки"
+        );
+      }
+
+      // Сохраняем данные для страницы благодарности.
       sessionStorage.setItem(
         "booking_request_id",
         payload.request_id
@@ -167,13 +234,32 @@ document.addEventListener("DOMContentLoaded", () => {
         payload.name
       );
 
+      // Событие отправляется только после подтверждения сервера.
+      if (window.trackEvent) {
+        window.trackEvent("generate_lead", {
+          lead_house_type: houseType,
+          nights: nights,
+          value: calculateAccommodationValue(
+            houseType,
+            checkIn,
+            nights
+          ),
+          currency: "RUB"
+        });
+      }
+
+      showMessage("Заявка успешно отправлена!");
+
       location.href = "thanks.html";
 
     } catch (error) {
       console.error("Ошибка отправки заявки:", error);
 
+      trackError("booking_form", "server");
+
       showMessage(
-        "Не удалось отправить заявку. Проверьте подключение к интернету и попробуйте ещё раз.",
+        error.message ||
+          "Не удалось отправить заявку. Попробуйте ещё раз.",
         "error"
       );
 
@@ -182,4 +268,3 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 });
-
