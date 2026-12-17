@@ -1,0 +1,5 @@
+// GA4. Вставить реальный Measurement ID вместо G-XXXXXXXXXX.
+const GA_ID="G-XXXXXXXXXX";window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}window.gtag=gtag;
+if(GA_ID!=="G-XXXXXXXXXX"){let s=document.createElement("script");s.async=true;s.src="https://www.googletagmanager.com/gtag/js?id="+GA_ID;document.head.appendChild(s);gtag("js",new Date());gtag("config",GA_ID)}
+window.trackEvent=(name,params={})=>{if(GA_ID!=="G-XXXXXXXXXX")gtag("event",name,params)};
+document.addEventListener("click",e=>{let el=e.target.closest("[data-event]");if(!el)return;let d=el.dataset;let map={cta_click:{button_name:d.buttonName,page_section:d.pageSection},house_view:{house_type:d.houseType},activity_select:{activity:d.activity},contact_click:{contact_type:d.contactType},messenger_click:{messenger:d.messenger},social_click:{network:d.network,page_section:d.pageSection},promo_copy:{promo_code:d.promoCode},file_download:{file_name:(el.getAttribute("href")||"").split("/").pop(),file_extension:"pdf"}};trackEvent(d.event,map[d.event]||{})});

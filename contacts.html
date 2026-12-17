@@ -1,0 +1,283 @@
+
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <meta name="description" content="Форма заявки на бронирование и контакты глэмпинга Сосновый берег.">
+  <meta property="og:title" content="Бронирование и контакты — Сосновый берег">
+  <meta property="og:description" content="Оставьте заявку на отдых в глэмпинге Сосновый берег.">
+  <meta property="og:image" content="img/og-cover.jpg">
+
+  <title>Бронирование и контакты — Сосновый берег</title>
+
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css">
+
+  <script defer src="js/analytics.js"></script>
+  <script defer src="js/site.js"></script>
+  <script defer src="js/form.js"></script>
+</head>
+
+<body>
+
+<header class="site-header">
+  <a class="brand" href="index.html">
+    <i>С</i>Сосновый берег
+  </a>
+
+  <button class="menu-toggle" aria-label="Меню">☰</button>
+
+  <nav class="main-nav">
+    <a href="houses.html">Домики</a>
+    <a href="calendar.html">Календарь</a>
+    <a href="activities.html">Отдых</a>
+    <a href="location.html">Как добраться</a>
+    <a class="nav-cta" href="contacts.html">Бронирование ↗</a>
+  </nav>
+</header>
+
+<section class="page-hero">
+  <p class="kicker">Связь / 06</p>
+
+  <h1>
+    Пусть начнётся<br>
+    <em>ваш отдых</em>
+  </h1>
+
+  <p>
+    Оставьте заявку — мы свяжемся с вами
+    и поможем завершить бронирование.
+  </p>
+</section>
+
+<main class="wrap contact">
+
+  <section class="panel">
+
+    <p class="kicker">Заявка на бронирование</p>
+
+    <h2>Расскажите о поездке</h2>
+
+    <form id="booking-form">
+
+      <div class="formgrid">
+
+        <label>
+          Ваше имя
+          <input
+            type="text"
+            name="name"
+            placeholder="Как к вам обращаться?"
+            minlength="2"
+            maxlength="60"
+            autocomplete="name"
+            required
+          >
+        </label>
+
+        <label>
+          Телефон
+          <input
+            type="tel"
+            name="phone"
+            placeholder="+7 999 123-45-67"
+            autocomplete="tel"
+            pattern="\\+7[0-9\\s()\\-]{10,20}"
+            title="Введите телефон в формате +7 999 123-45-67"
+            required
+          >
+        </label>
+
+        <label>
+          E-mail
+          <input
+            type="email"
+            name="email"
+            placeholder="example@mail.ru"
+            autocomplete="email"
+            maxlength="200"
+          >
+        </label>
+
+        <label>
+          Тип домика
+          <select name="house_type" id="formHouse" required>
+            <option value="dome">Купол</option>
+            <option value="aframe">А-фрейм</option>
+          </select>
+        </label>
+
+        <label>
+          Количество гостей
+          <select name="guests" id="formGuests" required>
+            <option value="1">1 гость</option>
+            <option value="2" selected>2 гостя</option>
+            <option value="3">3 гостя</option>
+            <option value="4">4 гостя</option>
+          </select>
+        </label>
+
+        <label>
+          Дата заезда
+          <input
+            type="date"
+            name="check_in"
+            id="checkIn"
+            required
+          >
+        </label>
+
+        <label>
+          Дата выезда
+          <input
+            type="date"
+            name="check_out"
+            id="checkOut"
+            required
+          >
+        </label>
+
+        <label class="wide">
+          Комментарий
+          <textarea
+            name="comment"
+            maxlength="1000"
+            placeholder="Расскажите о ваших пожеланиях..."
+          ></textarea>
+        </label>
+
+      </div>
+
+      <label class="consent">
+        <input
+          type="checkbox"
+          name="consent"
+          required
+        >
+
+        <span>
+          Я согласен(на) на обработку персональных данных
+          по
+          <a href="privacy.html">
+            Политике конфиденциальности
+          </a>.
+        </span>
+      </label>
+
+      <button class="btn" type="submit">
+        Отправить заявку ↗
+      </button>
+
+      <p class="hint" id="formMessage" role="status" aria-live="polite">
+        После отправки заявки мы свяжемся с вами.
+      </p>
+
+    </form>
+
+  </section>
+
+  <aside class="contactaside">
+
+    <p class="kicker light">Мы на связи</p>
+
+    <h2>Остались вопросы?</h2>
+
+    <p>
+      Телефон:
+      <a
+        href="tel:+79004242442"
+        data-event="contact_click"
+        data-contact-type="phone"
+      >
+        +7 (900) 424-24-42
+      </a>
+    </p>
+
+    <p>
+      E-mail:
+      <a
+        href="mailto:stay@sosnovy-bereg.example"
+        data-event="contact_click"
+        data-contact-type="email"
+      >
+        stay@sosnovy-bereg.example
+      </a>
+    </p>
+
+    <p>
+      <a
+        href="https://t.me/sosnovy_bereg"
+        data-event="messenger_click"
+        data-messenger="telegram"
+      >
+        Telegram ↗
+      </a>
+    </p>
+
+    <p>
+      <a
+        href="https://wa.me/79004242442"
+        data-event="messenger_click"
+        data-messenger="whatsapp"
+      >
+        WhatsApp ↗
+      </a>
+    </p>
+
+    <hr>
+
+    <b>Предоплата 30 %</b>
+
+    <p>
+      Бесплатная отмена за 14 дней до заезда.
+    </p>
+
+  </aside>
+
+</main>
+
+<footer class="site-footer">
+
+  <div>
+    <a class="brand" href="index.html">
+      <i>С</i>Сосновый берег
+    </a>
+
+    <p>Место, где можно выдохнуть.</p>
+  </div>
+
+  <div>
+    <b>Новоозёрский район, д. Заозёрье</b>
+
+    <p>
+      +7 (900) 424-24-42<br>
+      stay@sosnovy-bereg.example
+    </p>
+  </div>
+
+  <div class="footlinks">
+    <a href="houses.html">Домики</a>
+    <a href="calendar.html">Календарь</a>
+    <a href="activities.html">Отдых</a>
+    <a href="location.html">Как добраться</a>
+    <a href="winter-guide.html">Зимой в куполе</a>
+    <a href="contacts.html">Контакты</a>
+    <a href="privacy.html">Политика конфиденциальности</a>
+  </div>
+
+  <small>
+    © Сосновый берег · 40 км от Новоозёрска
+  </small>
+
+</footer>
+
+</body>
+</html>
