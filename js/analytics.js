@@ -24,8 +24,7 @@ document.head.appendChild(gaScript);
 gtag("js", new Date());
 
 gtag("config", GA_ID, {
-  send_page_view: true,
-  debug_mode: true
+  send_page_view: true
 });
 
 // Универсальная функция отправки событий
