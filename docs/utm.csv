@@ -1,3 +1,4 @@
+
 source,medium,campaign,content,term,destination,short_url,qr_file,status
 instagram,social,winter_glamping_2026,bio,,https://sosnovy-bereg-gamma.vercel.app/?utm_source=instagram&utm_medium=social&utm_campaign=winter_glamping_2026&utm_content=bio,,,planned
 instagram,social,winter_glamping_2026,reel_dome_01,,https://sosnovy-bereg-gamma.vercel.app/winter-guide.html?utm_source=instagram&utm_medium=social&utm_campaign=winter_glamping_2026&utm_content=reel_dome_01,,,planned
@@ -5,7 +6,7 @@ instagram,social,newyear_glamping_2026,reel_dome_01_ny,,https://sosnovy-bereg-ga
 instagram,social,winter_glamping_2026,stories_dates_01,,https://sosnovy-bereg-gamma.vercel.app/calendar.html?utm_source=instagram&utm_medium=social&utm_campaign=winter_glamping_2026&utm_content=stories_dates_01,,,planned
 vk,social,winter_glamping_2026,post_01,,https://sosnovy-bereg-gamma.vercel.app/houses.html?utm_source=vk&utm_medium=social&utm_campaign=winter_glamping_2026&utm_content=post_01,,,planned
 vk,social,winter_glamping_2026,album_winter,,https://sosnovy-bereg-gamma.vercel.app/calendar.html?utm_source=vk&utm_medium=social&utm_campaign=winter_glamping_2026&utm_content=album_winter,,,planned
-telegram,social,winter_glamping_2026,post_01,,https://sosnovy-bereg-gamma.vercel.app/calendar.html?utm_source=telegram&utm_medium=social&utm_campaign=winter_glamping_2026&utm_content=post_01,,,planned
+telegram,social,winter_glamping_2026,post_01,,https://sosnovy-bereg-gamma.vercel.app/calendar.html?utm_source=telegram&utm_medium=social&utm_campaign=winter_glamping_2026&utm_content=post_01,https://clck.ru/3XiSjH,,planned
 telegram,referral,winter_glamping_2026,travel_channel_01,,https://sosnovy-bereg-gamma.vercel.app/?utm_source=telegram&utm_medium=referral&utm_campaign=winter_glamping_2026&utm_content=travel_channel_01,,,planned
 youtube,social,winter_glamping_2026,video_dome_01,,https://sosnovy-bereg-gamma.vercel.app/winter-guide.html?utm_source=youtube&utm_medium=social&utm_campaign=winter_glamping_2026&utm_content=video_dome_01,,,planned
 duck1exd,affiliate,winter_glamping_2026,post_01,,https://sosnovy-bereg-gamma.vercel.app/houses.html?utm_source=duck1exd&utm_medium=affiliate&utm_campaign=winter_glamping_2026&utm_content=post_01,,,planned
