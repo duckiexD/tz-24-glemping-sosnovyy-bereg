@@ -3,11 +3,11 @@ const API_URL = "/api/booking";
 
 document.addEventListener("DOMContentLoaded", () => {
   const form = document.querySelector("#booking-form");
-  const message = document.querySelector("#formMessage");
+  const message = document.getElementById("formMessage");
 
   if (!form || !message) return;
 
-  // Убираем старый обработчик из site.js
+  // Убираем старый обработчик из site.js.
   form.onsubmit = null;
 
   const submitButton = form.querySelector('button[type="submit"]');
@@ -38,7 +38,6 @@ document.addEventListener("DOMContentLoaded", () => {
     return "REQ-" + crypto.randomUUID();
   }
 
-  // Расчёт стоимости проживания по тарифам календаря.
   function calculateAccommodationValue(houseType, checkIn, nights) {
     const start = new Date(checkIn + "T00:00:00");
     let total = 0;
@@ -74,7 +73,6 @@ document.addEventListener("DOMContentLoaded", () => {
     return total;
   }
 
-  // Ограничение количества гостей.
   function updateGuestOptions() {
     const maxGuests = houseSelect.value === "dome" ? 2 : 4;
 
@@ -90,7 +88,6 @@ document.addEventListener("DOMContentLoaded", () => {
   houseSelect.addEventListener("change", updateGuestOptions);
   updateGuestOptions();
 
-  // Настройка дат.
   const today = new Date();
 
   const localToday = [
@@ -115,7 +112,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  // Отправка заявки.
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
 
@@ -223,7 +219,6 @@ document.addEventListener("DOMContentLoaded", () => {
         );
       }
 
-      // Сохраняем данные для страницы благодарности.
       sessionStorage.setItem(
         "booking_request_id",
         payload.request_id
@@ -234,9 +229,23 @@ document.addEventListener("DOMContentLoaded", () => {
         payload.name
       );
 
-      // Событие отправляется только после подтверждения сервера.
-      if (window.trackEvent) {
-        window.trackEvent("generate_lead", {
+      showMessage("Заявка принята! Перенаправляем...");
+
+      let redirected = false;
+
+      function goToThanks() {
+        if (redirected) return;
+
+        redirected = true;
+        location.href = "thanks.html";
+      }
+
+      // Запасной переход, если GA4 не вызовет callback.
+      const redirectTimer = setTimeout(goToThanks, 2000);
+
+      // Отправляем событие только после подтверждения сервера.
+      if (typeof window.gtag === "function") {
+        window.gtag("event", "generate_lead", {
           lead_house_type: houseType,
           nights: nights,
           value: calculateAccommodationValue(
@@ -244,13 +253,17 @@ document.addEventListener("DOMContentLoaded", () => {
             checkIn,
             nights
           ),
-          currency: "RUB"
+          currency: "RUB",
+          event_callback: () => {
+            clearTimeout(redirectTimer);
+            goToThanks();
+          },
+          event_timeout: 1500
         });
+      } else {
+        clearTimeout(redirectTimer);
+        goToThanks();
       }
-
-      showMessage("Заявка успешно отправлена!");
-
-      location.href = "thanks.html";
 
     } catch (error) {
       console.error("Ошибка отправки заявки:", error);
